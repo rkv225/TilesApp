@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Phone tile: reads unseen missed calls from the call log. Asked on first tap. -->
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    <!-- Messages tile: unread count and newest sender. Bodies are never read. -->
+    <!-- Calendar tile: the next event. Asked on first tap. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+
+    <!-- Daily limits. Usage access is granted in system settings, not by a dialog. -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+    <!-- Lets the watcher open the Time's up screen over the app that ran out of time. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Keeps the watcher running. Shows a small notification while it does. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Starts the watcher again after a reboot or an app update, when some app has a limit. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Setup asks to exempt Tiles from battery optimisation, so the watcher is not stopped. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Pulling down on the home screen opens notifications, even if the accessibility service is off. -->
+    <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
+
+    <!--
+      Package visibility. The first entry shows every launchable app to All Apps and Add tile,
+      without QUERY_ALL_PACKAGES. The rest let Essentials find the phone's own dialer, camera, clock,
+      maps, contacts, calculator, messages and settings apps.
+    -->
+    <queries>
+        <!-- Digital Wellbeing, opened by the Screen time tile. -->
+        <package android:name="com.google.android.apps.wellbeing" />
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+        </intent>
+        <intent>
+            <action android:name="android.media.action.STILL_IMAGE_CAMERA" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SHOW_ALARMS" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="geo" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.APP_CONTACTS" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.APP_CALCULATOR" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.APP_MESSAGING" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.APP_CALENDAR" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.SETTINGS" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Tiles">
+
+        <!--
+          The launcher. HOME makes it eligible as the default home app.
+          singleTask: one instance, so pressing Home delivers onNewIntent().
+          excludeFromRecents: a launcher should not appear in Recents.
+        -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:excludeFromRecents="true"
+            android:stateNotNeeded="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Time's up for one app. Only the watcher starts it, so it is not exported. -->
+        <activity
+            android:name=".ui.timesup.TimesUpActivity"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:excludeFromRecents="true"
+            android:noHistory="true" />
+
+        <!-- Counts time in limited apps. Runs while the phone is in use. -->
+        <service
+            android:name=".limits.LimitService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Enforces the user's own daily app time limits." />
+        </service>
+
+        <!--
+          Presses the system Lock screen and Notifications actions, for the Screen lock tile and the
+          pull-down on the home screen. No event types and no window content, so it reads nothing.
+          Turned on by the user under Accessibility.
+        -->
+        <service
+            android:name=".launcher.ScreenControlService"
+            android:exported="true"
+            android:label="@string/accessibility_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service" />
+        </service>
+
+        <!-- Starts the watcher after boot and after this app is updated. Only the system sends these. -->
+        <receiver
+            android:name=".limits.BootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!--
+          Unread tiles: counts each app's unread notifications. Turned on by the user under
+          notification access. Only the system can bind it.
+        -->
+        <service
+            android:name=".launcher.UnreadListenerService"
+            android:exported="false"
+            android:label="@string/unread_listener_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+    </application>
+
+</manifest>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Two square tiles above one wide tile, inside the 66dp safe zone of the 108dp icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#E8620C"
+        android:pathData="M22,22h30v30h-30z" />
+    <path
+        android:fillColor="#1F5BC9"
+        android:pathData="M56,22h30v30h-30z" />
+    <path
+        android:fillColor="#3F8A2E"
+        android:pathData="M22,56h64v30h-64z" />
+</vector>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Padlock for the Screen lock tile. Drawn white; the tile tints it as needed. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,2a5,5 0 0 0 -5,5v3h2V7a3,3 0 0 1 6,0v3h2V7a5,5 0 0 0 -5,-5z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M6,10h12a1,1 0 0 1 1,1v9a1,1 0 0 1 -1,1H6a1,1 0 0 1 -1,-1v-9a1,1 0 0 1 1,-1z" />
+</vector>

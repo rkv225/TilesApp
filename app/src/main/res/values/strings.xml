@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tiles</string>
+    <string name="limits_channel_name">Daily limits</string>
+    <string name="limits_running">Keeping an eye on your daily limits</string>
+    <string name="unread_listener_label">Tiles unread counts</string>
+    <string name="accessibility_label">Tiles screen lock</string>
+    <string name="accessibility_description">Lets the Screen lock tile lock the phone, and lets pulling down on the home screen open notifications. It cannot see or read anything on the screen.</string>
+</resources>
